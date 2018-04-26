@@ -4,13 +4,24 @@ The IMS API allows you to manage your ticket inventory in a simple, programmatic
 
 The API documentation will start with a general overview on authentication, followed by reference information about specific endpoints.
 
-We will walk through the neccesary steps needed to integrate our IMS with your festival. Including creating an event on our IMS (including adding a plan, creating price points), managing the event (locking and reserving functions).
+We will walk through the necessary steps needed to integrate our IMS with your festival. Including creating an event on our IMS (including adding a plan, creating price points), managing the event (locking and reserving functions).
 
 ## Contents:
 
 - [Glossary](#glossary)
 - [Authentication](#authentication)
-- [Creating your festival](#creating-your-festival-on-the-ims)
+- [Creating your festival](#creating-your-festival-on-the-ims) (Promoter specific)
+  - [Creating a plan](#creation-of-the-plan)
+  - [Creating an event](#event-creation)
+  - [Creating a price point](#add-more-price-points)
+- [Selling your festival](#selling-your-festival-on-the-ims) (Seller specific)
+  - [Locking a seat](#locking-seats)
+  - [Unlocking a seat](#unlocking-seats)
+  - [Reserving a seat](#reserving-seats)
+  - [Cancelling a reservation](#cancelling-reservations)
+  - [Retrieving events](#retrieve-event-listings)
+  - [Retrieving price points for an event](#retrieve-price-points-for-an-event)
+  - [Retrieving sections for an event](#retrieve-section-data)
 
 ## Glossary
 
@@ -34,7 +45,7 @@ https://api.artos.io/v1
 
 ### Authentication
 
-- Access is provided to authorised clients only using OAuth. Please request access by contacting developer@artos.io.
+- Access is provided to authorised clients only using OAuth. Please request access by contacting alex.holley@artos.io.
 - With the *clientId* and *clientSecret* we give the client, you must have to retrieve a JWT token by calling our authentication system:
 
 ```bash
@@ -45,14 +56,19 @@ This returns a token that then has to be included in every request to the IMS us
 
 ### Creating your festival on the IMS
 
-#### Creation of the plan (/seatingPlans)
+#### Creation of the plan
 
 The following documents the end points for plan creation on the IMS. You will be able to access the IMS, add a plan, attach a section and attach pr tiers of pricing.
 
 The important thing to note is that every event must have a plan attached. A plan contains price points (So basically any « type » of ticket that falls under the same *price* && type.) and sections (in a seated venue this would refer to upper tier, lower tier - in case of a festival, either one large section under GA).
 
 **Method:** POST 
-**Endpoint:** '/seatingPlans'
+
+**Endpoint:** 
+
+```json
+/seatingPlans
+```
 
 **Description:** Creates a seating plan for a venue
 
@@ -63,13 +79,11 @@ The important thing to note is that every event must have a plan attached. A pla
   "name": "string",
   "pricePoints": [
     {
-      "ref": "string",
       "name": "string"
     }
   ],
   "sections": [
     {
-      "ref": "string",
       "name": "string",
       "seats": [],
       "ga": [
@@ -82,7 +96,7 @@ The important thing to note is that every event must have a plan attached. A pla
       ]
     }
   ],
-  "venue": "string"
+  "venue": "/venues/1"
 }
 ```
 
@@ -90,17 +104,15 @@ The important thing to note is that every event must have a plan attached. A pla
 
 ```json
 {
-  "href": "string",
+  "href": "/seatingPlans/1",
   "name": "string",
   "pricePoints": [
     {
-      "ref": "string",
       "name": "string"
     }
   ],
   "sections": [
     {
-      "ref": "string",
       "name": "string",
       "seats": [],
       "ga": [
@@ -113,7 +125,7 @@ The important thing to note is that every event must have a plan attached. A pla
       ]
     }
   ],
-  "venue": "string",
+  "venue": "/venues/1",
   "owner": "string"
 }
 ```
@@ -146,7 +158,7 @@ The following breakdown the properties for the `ga` object specified above. This
 | `name` | string    | Required (within section) | The name of the section being created                        |
 | `num`  | number    | Required                  | How many tickets will be inside of the general admission section |
 
-#### Event Creation (/events)
+#### Event Creation
 
 The following documents the end points for event creation on the IMS. You will be able to access the IMS, add an event. The request will return an `id` number that you will need to reference in future calls to the API.
 
@@ -191,7 +203,7 @@ The following documents the end points for event creation on the IMS. You will b
 | `lockExpire` | integer   | Required          | Time until the lock is expired in seconds. By lock, we mean how long will the user be able to keep tickets in their basket |
 | `maxTickets` | integer   | Required          | Maximum number of allocations that can be locked or reserved together |
 
-#### Add more price points (/pricePoints)
+#### Add more price points
 
 **Method:** POST
 
@@ -231,6 +243,8 @@ The following documents the end points for event creation on the IMS. You will b
 | `name`      | string    | Required          | The name of the price point to be created      |
 | `eventHref` | string    | Required          | The event the price point is being attached to |
 
+### Selling your festival on the IMS
+
 #### Locking seats
 
 **Method:** POST
@@ -241,7 +255,7 @@ The following documents the end points for event creation on the IMS. You will b
 /{eventHref}/locks/general
 ```
 
-**Description:** Puts selected general allocation seat(s) into a time limited lock (set in event creation) to allow event owner to keep seats reserved whilst user completes purchase
+**Description:** Puts selected general allocation seat(s) into a time limited lock (set in event creation) to allow event owner to keep seats reserved whilst user completes purchase. The href given in the response is the lockHref you will need to to reference the lock again,
 
 **Sample Request (JSON):**
 
@@ -257,12 +271,9 @@ The following documents the end points for event creation on the IMS. You will b
 
 ```json
 {
-  "id": "string",
+  "href": "string",
   "expires": 0,
-  "saleChannelHref": {
-    "key": "string"
-  },
-  "eventId": 0
+  "saleChannelHref": "string"
 }
 ```
 
@@ -361,10 +372,107 @@ The following documents the end points for event creation on the IMS. You will b
 | ----------------- | --------- | ----------------- | -------------------------------------------------- |
 | `reservationHref` | string    | Required          | Reference for the reserved ticket to be cancelled. |
 
+#### Retrieve event listings
+
+**Method:** GET
+
+**Endpoint:**
+
+```json
+/events
+```
+
+**Description:** Retrieves listing of all events available for the user. The sample response below is showing the response for a user who has a singular event available to them.
+
+**Sample Response (JSON):**
+
+```json
+[
+  {
+    "href": "string",
+    "name": "string",
+    "lockExpire": 0,
+    "promoterHref": "string",
+    "maxTickets": 0,
+    "hasPlan": true
+  }
+]
+```
+
+**Resource Properties & Description**
+
+| Name           | Data Type | Required/Optional | Description                                                  |
+| -------------- | --------- | ----------------- | ------------------------------------------------------------ |
+| `name`         | string    | N/A               | The name of the event                                        |
+| `lockExpire`   | integer   | N/A               | Time until the lock is expired in seconds. By lock, we mean how long will the user be able to keep tickets in their basket |
+| `maxTickets`   | integer   | N/A               | Maximum number of allocations that can be locked or reserved together |
+| `promoterHref` | string    | N/A               | The promoter who created the event                           |
+
+#### Retrieve price points for an event
+
+**Method:** GET
+
+**Endpoint:**
+
+```json
+/{eventHref}/pricePoints
+```
+
+**Description:** Retrieves all available price points for an event. The sample response below is showing the response for a user who has a singular price point available to them.
+
+**Sample Response (JSON):**
+
+```json
+[
+  {
+    "href": "/pricePoints/1",
+    "name": "string",
+    "eventId": "/events/1"
+  }
+]
+```
+
+**Resource Properties & Description**
+
+| Name      | Data Type | Required/Optional | Description                                        |
+| --------- | --------- | ----------------- | -------------------------------------------------- |
+| `name`    | string    | N/A               | The name of the price point attached to the event  |
+| `eventId` | string    | N/A               | The ID of the event the price point is attached to |
+
+#### Retrieve section data
+
+**Method:** GET
+
+**Endpoint:**
+
+```json
+/{eventHref}/sections
+```
+
+**Description:** Gets all available sections inside of an event. The sample response below is showing the response for a user who has a singular section inside the event they are referencing.
+
+**Sample Response (JSON):**
+
+```json
+[
+  {
+    "href": "/sections/1",
+    "name": "string",
+    "eventId": "/events/1"
+  }
+]
+```
+
+**Resource Properties & Description**
+
+| Name      | Data Type | Required/Optional | Description                                            |
+| --------- | --------- | ----------------- | ------------------------------------------------------ |
+| `name`    | string    | N/A               | The name of the section within the specified event     |
+| `eventId` | string    | N/A               | The id of the event the section is attached to         |
+| `href`    | string    | N/A               | The reference of the specific section within the event |
+
 #### Flow diagrams to integrate with the system
 
 The diagram below illustrates that the you to choose the conditions that need to be met for payment to be accepted between locking a seat and reserving (confirming) a seat. There is a 10 min window for you to do this.
 
 ![mage 2018-03-29 at 2.19.42 p](https://cl.ly/400e0y3s1G0y/download/Image%202018-03-29%20at%202.19.42%20pm.png)
-
-# 
