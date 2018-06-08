@@ -4,17 +4,17 @@ The IMS API allows you to manage your ticket inventory in a simple, programmatic
 
 The API documentation will start with a general overview on authentication, followed by reference information about specific endpoints.
 
-We will walk through the necessary steps needed to integrate our IMS with your festival. Including creating an event on our IMS (including adding a plan, creating price points), managing the event (locking and reserving functions).
+We will walk through the necessary steps needed to integrate our IMS with your event. Including creating an event on our IMS (including adding a plan, creating price points), managing the event (locking and reserving functions).
 
 ## Contents:
 
 - [Glossary](#glossary)
 - [Authentication](#authentication)
-- [Creating your festival](#creating-your-festival-on-the-ims) (Promoter specific)
+- [Creating your event](#creating-your-event-on-the-ims) (Promoter specific)
   - [Creating a plan](#creation-of-the-plan)
   - [Creating an event](#event-creation)
   - [Creating a price point](#add-more-price-points)
-- [Selling your festival](#selling-your-festival-on-the-ims) (Seller specific)
+- [Selling your event](#selling-your-event-on-the-ims) (Seller specific)
   - [Locking a seat](#locking-seats)
   - [Unlocking a seat](#unlocking-seats)
   - [Reserving a seat](#reserving-seats)
@@ -25,11 +25,11 @@ We will walk through the necessary steps needed to integrate our IMS with your f
 
 ## Glossary
 
-- Event - Your festival 
-- Venue - Where your festival is being held
-- (Seating) Plan - The plan for attendees at your festival
-- Price Points - Tickets which deliver a similar experience to your customers, so General Admission, Fast Track, VIP, etc. For festivals, this may be used to have tiered pricing.
-- Sections - In a seated venue this would refer to upper tier, lower tier - in case of a festival, it could be however many kinds of ticket you need (General Admission, VIP, VIP+).
+- Event - Your event 
+- Venue - Where your event is being held
+- (Seating) Plan - The plan for attendees at your event
+- Price Points - Tickets which deliver a similar experience to your customers, so General Admission, Fast Track, VIP, etc. For event, this may be used to have tiered pricing.
+- Sections - In a seated venue this would refer to upper tier, lower tier - in case of a event, it could be however many kinds of ticket you need (General Admission, VIP, VIP+).
 
 ## Overview
 
@@ -54,13 +54,13 @@ curl -XPOST 'https://artos.eu.auth0.com/oauth/token' -H 'Content-type: applicati
 
 This returns a token that then has to be included in every request to the IMS using the Authentication header. The token in only valid for 3 hours so it has to be requested on a regular basis.
 
-### Creating your festival on the IMS
+### Creating your event on the IMS
 
 #### Creation of the plan
 
 The following documents the end points for plan creation on the IMS. You will be able to access the IMS, add a plan, attach a section and attach pr tiers of pricing.
 
-The important thing to note is that every event must have a plan attached. A plan contains price points (So basically any « type » of ticket that falls under the same *price* && type.) and sections (in a seated venue this would refer to upper tier, lower tier - in case of a festival, either one large section under GA).
+The important thing to note is that every event must have a plan attached. A plan contains price points (So basically any « type » of ticket that falls under the same *price* && type.) and sections (in a seated venue this would refer to upper tier, lower tier - in case of a event, either one large section under GA).
 
 **Method:** POST 
 
@@ -243,7 +243,7 @@ The following documents the end points for event creation on the IMS. You will b
 | `name`      | string    | Required          | The name of the price point to be created      |
 | `eventHref` | string    | Required          | The event the price point is being attached to |
 
-### Selling your festival on the IMS
+### Selling your event on the IMS
 
 #### Locking seats
 
